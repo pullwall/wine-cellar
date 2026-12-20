@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#140b0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="와인 셀러">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>나의 와인 셀러</title>
+<style>
+:root{--bg:#140b0e;--card:#22141a;--card2:#2d1b22;--line:#3c252e;--text:#f4ebe8;--muted:#a99592;--accent:#b8374a;--gold:#e4b964;--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+html,body{margin:0;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-font-smoothing:antialiased}
+body{padding-bottom:calc(150px + var(--sb));min-height:100vh;background:var(--bg)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:disabled{opacity:.4}
+.top{position:sticky;top:0;z-index:5;background:rgba(20,11,14,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:calc(var(--st) + 12px) 18px 10px;display:flex;align-items:center;gap:6px}
+.back{font-size:36px;line-height:.8;color:var(--gold);padding:0 8px 4px 0;margin-left:-4px}
+.tt{flex:1;min-width:0}
+#crumb{font-size:12px;color:var(--muted);margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top h1{margin:0;font-size:25px;font-weight:700;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hact{color:var(--gold);font-size:15px;padding:6px 0 6px 10px}
+main{padding:0 16px}
+.search input,.sheet input,.sheet textarea,select{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px 14px;font-size:16px;font-family:inherit;outline:none;-webkit-appearance:none;appearance:none}
+.search input:focus,.sheet input:focus,.sheet textarea:focus{border-color:var(--accent)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{padding:7px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--muted);font-size:14px;white-space:nowrap}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.sortbar{display:flex;justify-content:space-between;align-items:center;margin:10px 0 8px;color:var(--muted);font-size:13px}
+.sortbar select{width:auto;padding:6px 28px 6px 12px;font-size:13px;border-radius:999px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23a99592'/%3E%3C/svg%3E") no-repeat right 11px center}
+.filter{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--accent);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:15px}
+.filter button{margin-left:auto;color:var(--muted);font-size:13px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+
+/* 셀러 목록: 미니멀 카드 */
+.ccard{display:block;width:100%;text-align:left;background:var(--card);border-radius:16px;padding:14px 16px 13px;margin-bottom:10px}
+.ccard:active,.comp:active{background:var(--card2)}
+.ccard-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ccard-h b{font-size:18px;font-weight:600;display:flex;align-items:center;gap:9px;min-width:0}
+.ccard-h span{color:var(--muted);font-size:13px;white-space:nowrap}
+.bottles{display:flex;align-items:flex-end;gap:4px;margin-top:12px;overflow:hidden}
+.bottles .more{align-self:center;font-size:12px;color:var(--muted);margin-left:4px;white-space:nowrap}
+.fb{display:block;flex:0 0 auto}
+.ccard-f{font-size:12.5px;color:var(--muted);margin-top:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ccard.add{background:none;border:1.5px dashed var(--line);text-align:center;color:var(--muted);font-size:15px;padding:18px}
+.emptytxt{color:var(--muted);font-size:13px;line-height:1.6;text-align:center;padding:34px 12px;background:var(--card);border-radius:16px}
+
+/* 처음 화면 */
+.onb{text-align:center;padding:24px 4px 0}
+.onb .big{font-size:60px}
+.onb h2{font-size:22px;margin:10px 0 8px}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:22px 0 4px;text-align:left}
+.pre{display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:13px 10px;font-size:14px;white-space:nowrap;letter-spacing:-.3px}
+.pre .fb{margin:-4px 0}
+.pre i{margin-left:auto;font-style:normal;color:transparent;font-weight:700}
+.pre.on{border-color:var(--gold)}
+.pre.on i{color:var(--gold)}
+.qp{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.qp button{font-size:13px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);color:#d8c7c3;display:flex;align-items:center;gap:6px}
+
+/* 셀러 안 */
+.order{display:flex;align-items:center;justify-content:space-between;margin:2px 0 12px;font-size:13px;color:var(--muted)}
+.mini-seg{display:flex;background:var(--card);border-radius:999px;padding:3px}
+.mini-seg button{padding:6px 12px;border-radius:999px;font-size:13px;color:var(--muted)}
+.mini-seg button.on{background:var(--card2);color:var(--text);box-shadow:0 0 0 1px var(--line)}
+.all{display:flex;width:100%;justify-content:space-between;align-items:center;background:var(--card);border-radius:14px;padding:13px 14px;margin-bottom:12px;font-size:15px}
+.all b{color:var(--gold);font-weight:600;font-size:14px}
+/* 셀러 안: 칸 = 카드 한 장 */
+.comp{display:block;width:100%;text-align:left;background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.comp.none{opacity:.7}
+.comp-h{display:flex;align-items:center;gap:10px}
+.comp-h .ic{font-size:21px;width:28px;text-align:center;flex:0 0 auto}
+.comp-h .nm{flex:1;min-width:0;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.comp-h .ct{font-size:13px;color:var(--muted);white-space:nowrap}
+.comp-h .ct b{color:var(--text);font-size:16px;margin-right:1px}
+.comp-h .ct .r{color:var(--gold);margin-left:7px}
+.comp-sub{font-size:12.5px;color:var(--muted);margin:3px 0 0 38px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.comp .bottles{margin:10px 0 0 38px}
+.fh{display:flex;flex-direction:column;align-items:center;line-height:1.25}
+.fh small{font-size:11px;color:var(--muted);font-weight:500}
+.ntabs{display:flex;gap:6px;margin-top:10px;overflow-x:auto}
+.ntabs button{font-size:13px;padding:6px 12px;border-radius:8px;background:var(--card2);color:var(--muted);border:1px solid var(--line);white-space:nowrap}
+.ntabs button.on{color:var(--text);border-color:var(--gold)}
+.ntabs em{font-style:normal;color:var(--gold);margin-left:3px}
+.sugg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* 와인 카드 */
+.card{display:flex;gap:12px;width:100%;text-align:left;background:var(--card);border-radius:16px;padding:10px;margin-bottom:10px;align-items:center}
+.card:active,.grow:active{background:var(--card2)}
+.thumb{flex:0 0 56px;height:74px;border-radius:10px;background:center/cover no-repeat}
+.thumb{display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;background-color:var(--card2)}
+.stage{height:220px;display:flex;align-items:flex-end;justify-content:center;border-radius:14px;margin-top:4px;padding-bottom:24px;background:var(--card2)}
+.info{flex:1;min-width:0}
+.name{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:13px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.tags span{font-size:11px;padding:2px 7px;border-radius:6px;background:var(--card2);color:#d8c7c3}
+.right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;align-self:stretch;justify-content:space-between;padding:4px 2px}
+.rt{color:var(--gold);font-size:14px;font-weight:600}
+.empty{text-align:center;color:var(--muted);padding:50px 20px;line-height:1.6}
+.empty .big{font-size:52px}
+.hint{color:var(--muted);font-size:13px;line-height:1.55}
+
+/* 기록 */
+.grow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border-radius:14px;padding:11px 14px;margin-bottom:8px}
+.gi{font-size:22px;width:30px;text-align:center}
+.gm{flex:1;min-width:0}
+.gn{font-size:15px;font-weight:600;margin-bottom:6px}
+.bar{display:flex;height:6px;border-radius:3px;background:var(--card2);overflow:hidden}
+.bar i{display:block;height:100%}
+.gc{text-align:right;font-size:13px;color:var(--muted);min-width:44px}
+.gc b{font-size:17px;color:var(--text);margin-right:1px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px}
+.stats div{background:var(--card);border-radius:14px;padding:12px}
+.stats b{display:block;font-size:24px}
+.stats span{color:var(--muted);font-size:12px}
+h3{font-size:15px;margin:24px 0 10px}
+.typebar{display:flex;height:14px;border-radius:7px;overflow:hidden}
+.typebar i{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.btns{display:flex;gap:10px}
+.btn{flex:1;display:block;text-align:center;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:13px;font-size:15px;font-weight:600;width:100%}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;margin-top:22px}
+.btn.ghost{background:none;border:0;color:var(--gold);font-weight:500;margin-top:8px}
+.btn.danger{color:#ff7d8a;margin-top:14px}
+
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:rgba(20,11,14,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:var(--sb)}
+.tabs button{flex:1;padding:8px 0 7px;font-size:11px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabs button b{font-size:21px;font-weight:400;filter:grayscale(1);opacity:.6}
+.tabs button.on{color:var(--text)}
+.tabs button.on b{filter:none;opacity:1}
+.fab{position:fixed;right:18px;bottom:calc(76px + var(--sb));z-index:6;width:58px;height:58px;border-radius:50%;background:var(--accent);color:#fff;font-size:32px;line-height:58px;text-align:center;box-shadow:0 6px 20px rgba(184,55,74,.45)}
+
+/* 시트 */
+/* 확인 창 */
+.ask{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .15s}
+.ask.open{opacity:1;pointer-events:auto}
+.ask .box{width:100%;max-width:320px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 18px 16px;transform:scale(.96);transition:transform .15s}
+.ask.open .box{transform:none}
+.ask b{display:block;font-size:17px;font-weight:600;text-align:center}
+.ask p{margin:8px 0 0;font-size:14px;line-height:1.55;color:var(--muted);text-align:center;white-space:pre-line}
+.ask .row{display:flex;gap:8px;margin-top:18px}
+.ask .row .btn{margin:0}
+.ask .row .btn.danger{background:#a3263d;border-color:#a3263d;color:#fff}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet.open{opacity:1;pointer-events:auto}
+.panel{position:absolute;left:0;right:0;bottom:0;max-height:calc(100% - var(--st) - 12px);overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--card);border-radius:20px 20px 0 0;padding:0 18px calc(28px + var(--sb));transform:translateY(100%);transition:transform .25s ease}
+.sheet.open .panel{transform:none}
+.sh-head{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;background:var(--card);padding:16px 0 12px;margin-bottom:4px}
+.link{color:var(--gold);font-size:16px}
+.link.strong{font-weight:700}
+.panel h2{font-size:24px;margin:10px 0 6px;line-height:1.3}
+.hero{width:100%;max-height:340px;object-fit:contain;border-radius:14px;background:#0d0709;margin-top:4px}
+.bigstars{color:var(--gold);font-size:22px;letter-spacing:2px}
+.bigstars span{color:var(--line)}
+dl{display:grid;grid-template-columns:76px 1fr;gap:10px 12px;margin:18px 0 0;font-size:15px}
+dt{color:var(--muted)}
+dd{margin:0}
+.notes{white-space:pre-wrap;line-height:1.6;margin:0;color:#e6d9d5}
+.sheet label,.lab{display:block;font-size:13px;color:var(--muted);margin-top:16px}
+.sheet label input,.sheet label textarea{margin-top:6px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cpick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cpick button{background:var(--card2);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px;color:var(--muted);display:flex;align-items:center;gap:7px}
+.cpick button.on{border-color:var(--gold);color:var(--text)}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.seg2 button{background:var(--card2);border:1.5px solid var(--line);border-radius:10px;padding:11px 0;font-size:14px;color:var(--muted)}
+.seg2 button.on{border-color:var(--gold);color:var(--text)}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.swatches button{width:34px;height:34px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--card)}
+.swatches button.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--gold)}
+.grapes{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.grapes:empty{display:none}
+.grapes span{background:var(--accent);color:#fff;border-radius:999px;padding:6px 6px 6px 12px;font-size:14px;display:inline-flex;align-items:center;gap:4px}
+.grapes span button{width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.25);font-size:12px}
+#gin{margin-top:6px}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sugg button{font-size:13px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);color:#d8c7c3}
+.sugg button.add{border-color:var(--gold);color:var(--gold)}
+/* 와인 이름 자동완성 */
+.ac{margin-top:6px;background:var(--card2);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ac:empty{display:none}
+.ac button{display:block;width:100%;text-align:left;padding:10px 12px;border-top:1px solid var(--line)}
+.ac button:first-child{border-top:0}
+.ac button:active{background:var(--line)}
+.ac b{display:block;font-size:15px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac small{display:block;font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac em{font-style:normal;font-size:11px;color:var(--gold);margin-left:6px}
+.ac .msg{padding:10px 12px;font-size:13px;color:var(--muted)}
+.filled{font-size:12px;color:var(--gold);margin-top:6px}
+/* 바디·산도 막대 */
+.meters{display:grid;gap:12px;margin-top:12px}
+.meter{display:grid;grid-template-columns:62px 1fr 62px;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.meter span:last-child{text-align:right}
+.track{position:relative;height:10px;border-radius:999px;background:rgba(255,255,255,.1)}
+.track i{position:absolute;top:0;bottom:0;width:var(--w);left:var(--x);border-radius:999px;background:#a3263d}
+.meter.pick .track{height:12px;cursor:pointer}
+.meter.pick .track::before{content:'';position:absolute;inset:-12px 0}
+.meter.pick.unset .track::after{content:'눌러서 선택';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted)}
+.ptags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ptags span{display:inline-flex;align-items:center;gap:4px;font-size:13px;padding:5px 10px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:#e7d9d5}
+.ptags button{color:var(--muted);font-size:12px}
+.sheet h3.sm{font-size:15px;margin:22px 0 4px}
+/* 정보 탭 */
+.ctry{display:block;width:100%;text-align:left;background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.ctry:active{background:var(--card2)}
+.ctry-h{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:600}
+.ctry-h .fl{font-size:24px}
+.ctry-h span:last-child{margin-left:auto;font-size:13px;color:var(--muted);font-weight:400}
+.ctry p{margin:6px 0 0;font-size:13px;color:var(--muted);line-height:1.5}
+.ctry .gl{margin-top:8px;font-size:13px;color:#e7d9d5;line-height:1.6}
+.intro{font-size:14px;color:#e7d9d5;line-height:1.6;background:var(--card);border-radius:14px;padding:12px 14px;margin:2px 0 12px}
+.gcard{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.gcard-h{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600}
+.gcard-h small{margin-left:auto;font-size:12px;color:var(--muted);font-weight:400}
+.gcard .where{font-size:13px;color:var(--gold);margin-top:3px}
+.gcard p{font-size:14px;line-height:1.6;color:#e7d9d5;margin:8px 0 0}
+.gcard .ar{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.5}
+.gcard .mine{font-size:12px;color:var(--muted);margin-top:10px}
+.stars{display:flex;gap:6px;margin-top:4px}
+.stars button{font-size:34px;color:var(--line);line-height:1}
+.stars button.on{color:var(--gold)}
+.photo{display:flex !important;align-items:center;justify-content:center;height:150px;border:1.5px dashed var(--line);border-radius:14px;color:var(--muted) !important;font-size:15px !important;margin-top:4px !important;overflow:hidden;background:var(--card2) center/contain no-repeat}
+.photo.has{border-style:solid}
+.photo.has span{background:rgba(0,0,0,.55);padding:5px 10px;border-radius:8px;color:#fff;font-size:13px;align-self:flex-end;margin-bottom:8px}
+.rmphoto{font-size:13px;color:var(--muted);margin-top:6px}
+.toast{position:fixed;left:50%;top:calc(var(--st) + 14px);transform:translateX(-50%);background:#f4ebe8;color:#140b0e;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="back" id="back" onclick="up()" aria-label="뒤로">‹</button>
+  <div class="tt"><div id="crumb"></div><h1 id="title">나의 와인 셀러</h1></div>
+  <button id="hact"></button>
+</header>
+<main id="view"></main>
+<button class="fab" id="fab" onclick="openForm()" aria-label="와인 추가">+</button>
+<nav class="tabs">
+  <button data-tab="cellar" onclick="go('cellar')"><b>🍷</b>셀러</button>
+  <button data-tab="info" onclick="go('info')"><b>📖</b>정보</button>
+  <button data-tab="more" onclick="go('more')"><b>📊</b>통계</button>
+</nav>
+<div class="sheet" id="sheet"><div class="panel"></div></div>
+<div class="toast" id="toast"></div>
+<div class="ask" id="ask"><div class="box"><b id="askT"></b><p id="askM"></p><div class="row"><button class="btn" id="askNo">취소</button><button class="btn danger" id="askOk"></button></div></div></div>
+
+<script>
+/* ---------- 기본 데이터 ---------- */
+const PRESETS=[
+  {key:'red',name:'레드',color:'#9b2335'},
+  {key:'white',name:'화이트',color:'#d9c56a'},
+  {key:'sparkling',name:'스파클링',color:'#bfcf86'},
+  {key:'fortified',name:'주정강화',color:'#8a4a2c'},
+  {key:'dessert',name:'디저트',color:'#c98a2e'},
+  {key:'rose',name:'로제',color:'#ea8f9c'},
+  {key:'natural',name:'내추럴',color:'#7f9a5a'},
+  {key:'orange',name:'오렌지',color:'#dc7a32'}];
+const PALETTE=['#9b2335','#6e1424','#d9c56a','#bfcf86','#8a4a2c','#c98a2e','#ea8f9c','#7f9a5a','#dc7a32','#7b5aa6','#3f8a8c','#8a8a8a'];
+const GRAPES=['카베르네 소비뇽','메를로','피노 누아','시라/쉬라즈','말벡','산지오베제','네비올로','템프라니요','그르나슈','진판델','카베르네 프랑','카르메네르','가메','바르베라','몬테풀치아노','프리미티보','무르베드르','샤르도네','소비뇽 블랑','리슬링','피노 그리지오','슈냉 블랑','게뷔르츠트라미너','비오니에','모스카토','알바리뇨','세미용','그뤼너 펠트리너','베르멘티노','글레라','피노 뫼니에'];
+const NOTE_TAGS={
+  '향':['체리','라즈베리','딸기','블랙베리','자두','블랙커런트','무화과','레몬','자몽','청사과','복숭아','살구','파인애플','리치','장미','제비꽃','아카시아','허브','민트','후추','바닐라','오크','토스트','초콜릿','커피','담배','가죽','흙','버섯','미네랄','꿀','버터','브리오슈','견과류'],
+  '맛':['드라이','오프드라이','스위트','산미 상큼','산미 부드러움','탄닌 강함','탄닌 부드러움','라이트 바디','미디엄 바디','풀 바디','기포 섬세함','여운 짧음','여운 김'],
+  '페어링':['스테이크','양고기','삼겹살','치즈','파스타','피자','해산물','회·초밥','치킨','한식','디저트','와인만'],
+  '한줄평':['또 마시고 싶다','가성비 좋음','선물용으로 좋음','특별한 날에','데일리로 딱','기대보다 아쉬움','인생 와인']
+};
+const COUNTRIES={'프랑스':'🇫🇷','이탈리아':'🇮🇹','스페인':'🇪🇸','미국':'🇺🇸','칠레':'🇨🇱','아르헨티나':'🇦🇷','호주':'🇦🇺','뉴질랜드':'🇳🇿','독일':'🇩🇪','포르투갈':'🇵🇹','남아프리카공화국':'🇿🇦','오스트리아':'🇦🇹','그리스':'🇬🇷','헝가리':'🇭🇺','조지아':'🇬🇪','캐나다':'🇨🇦','일본':'🇯🇵','한국':'🇰🇷','레바논':'🇱🇧','이스라엘':'🇮🇱'};
+const DIM={country:{label:'국가'},grape:{label:'품종'}};
+const NONE='미입력', ALL='*';
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function todayLocal(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
+const flag=c=>COUNTRIES[c]||'🌍';
+const icon=(dim,k)=>dim==='country'?(k===NONE?'❔':flag(k)):(k===NONE?'❔':'🍇');
+const label=(dim,k)=>k===NONE?`${DIM[dim].label} 미입력`:k;
+const keysOf=(w,dim)=>dim==='grape'?(w.grapes?.length?w.grapes:[NONE]):[w.country||NONE];
+const cellarOf=id=>S.cellars.find(c=>c.id===id);
+const colorOf=w=>cellarOf(w.cellarId)?.color||'#666';
+const dims=c=>c.order==='grape-country'?['grape','country']:['country','grape'];
+
+/* ---------- 와인병 그리기 ---------- */
+// 실제 병 모양: 보르도(어깨 각짐) · 부르고뉴(완만한 어깨) · 플루트(가늘고 긴 독일식) · 샴페인(두껍고 호일)
+const SHAPES={
+  bordeaux:{d:'M14.5 3h11v4h-.5v22c0 6 8.5 8 8.5 16v68q0 4-4 4h-19q-4 0-4-4V45c0-8 8.5-10 8.5-16V7h-.5z',cap:27,liq:30,lab:[64,34]},
+  burgundy:{d:'M14.5 3h11v4h-.5v14c0 14 9 18 9 34v58q0 4-4 4H10q-4 0-4-4V55c0-16 9-20 9-34V7h-.5z',cap:20,liq:23,lab:[70,30]},
+  flute:{d:'M15 3h10v4h-.5v12c0 18 6.5 22 6.5 40v54q0 4-4 4H13q-4 0-4-4V59c0-18 6.5-22 6.5-40V7H15z',cap:19,liq:22,lab:[74,26]},
+  champagne:{d:'M13.5 3h13v5h-.5v12c0 14 9 18 9 34v59q0 4-4 4H9q-4 0-4-4V54c0-16 9-20 9-34V8h-.5z',cap:46,liq:40,lab:[72,26]}
+};
+const BURG=['피노 누아','샤르도네','가메','네비올로','시라/쉬라즈','비오니에','무르베드르','그르나슈','피노 뫼니에'];
+const FLUTE=['리슬링','게뷔르츠트라미너','그뤼너 펠트리너','실바너'];
+function shapeOf(w,key){
+  const k=key||cellarOf(w.cellarId)?.preset,g=w.grapes||[];
+  if(k==='sparkling')return 'champagne';
+  if(k==='dessert')return 'flute';
+  return g.some(x=>FLUTE.includes(x))?'flute':g.some(x=>BURG.includes(x))?'burgundy':'bordeaux';
+}
+// 장식 없는 단색 병 실루엣. 모양은 품종·종류에 따라(보르도·부르고뉴·플루트·샴페인), 색은 셀러 색
+function flatBottle(w,h=34,color,key){
+  const sh=shapeOf(w,key),s=SHAPES[sh],[lt,lh]=s.lab,c=color||colorOf(w);
+  const small=(key||cellarOf(w.cellarId)?.preset)==='dessert';
+  return `<svg class="fb" viewBox="0 0 40 120" style="height:${h}px;width:${h/3}px" aria-hidden="true"><g${small?' transform="translate(4 24) scale(.8)"':''}><path d="${s.d}" fill="${c}"/><g clip-path="url(#c-${sh})"><rect width="40" height="${s.cap}" fill="#000" opacity=".25"/><rect y="${lt}" width="40" height="${lh}" fill="#fff" opacity=".2"/></g></g></svg>`;
+}
+const bottlesRow=(ws,max,h)=>ws.slice(0,max).map(w=>flatBottle(w,h)).join('')+(ws.length>max?`<span class="more">+${ws.length-max}</span>`:'');
+function bottleDefs(){
+  document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    ${Object.entries(SHAPES).map(([k,s])=>`<path id="b-${k}" d="${s.d}"/><clipPath id="c-${k}"><path d="${s.d}"/></clipPath>`).join('')}
+    <linearGradient id="shade" gradientUnits="userSpaceOnUse" x1="6" y1="0" x2="34" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".62"/><stop offset=".16" stop-color="#000" stop-opacity=".18"/><stop offset=".3" stop-color="#fff" stop-opacity=".17"/><stop offset=".44" stop-color="#fff" stop-opacity="0"/><stop offset=".74" stop-color="#000" stop-opacity=".2"/><stop offset="1" stop-color="#000" stop-opacity=".68"/></linearGradient>
+    <linearGradient id="spec" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="120"><stop offset="0" stop-color="#fff" stop-opacity=".05"/><stop offset=".3" stop-color="#fff" stop-opacity=".5"/><stop offset=".75" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity=".04"/></linearGradient>
+  </defs></svg>`);
+}
+const sortRecent=a=>[...a].sort((x,y)=>(y.date||'').localeCompare(x.date||'')||y.createdAt-x.createdAt);
+// 라벨 사진을 병에 붙일 작은 썸네일로
+function makeThumb(src){
+  return new Promise(res=>{if(!src)return res(null);const img=new Image();
+    img.onload=()=>{const W=96,H=80,c=document.createElement('canvas');c.width=W;c.height=H;
+      const iw=img.naturalWidth,ih=img.naturalHeight;let cw=iw*.8,ch=cw*H/W;if(ch>ih*.8){ch=ih*.8;cw=ch*W/H}
+      c.getContext('2d').drawImage(img,(iw-cw)/2,(ih-ch)/2,cw,ch,0,0,W,H);res(c.toDataURL('image/jpeg',.72))};
+    img.onerror=()=>res(null);img.src=src});
+}
+
+/* ---------- 저장소 (IndexedDB) ---------- */
+const DB={
+  db:null,
+  open(){return new Promise((res,rej)=>{const r=indexedDB.open('wine-cellar',2);
+    r.onupgradeneeded=()=>{const d=r.result;
+      if(!d.objectStoreNames.contains('wines'))d.createObjectStore('wines',{keyPath:'id'});
+      if(!d.objectStoreNames.contains('cellars'))d.createObjectStore('cellars',{keyPath:'id'})};
+    r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)})},
+  all(st){return new Promise((res,rej)=>{const r=this.db.transaction(st).objectStore(st).getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
+  run(st,fn){return new Promise((res,rej)=>{const t=this.db.transaction(st,'readwrite');fn(t.objectStore(st));t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})},
+  put(st,x){return this.run(st,s=>s.put(x))},
+  putMany(st,xs){return this.run(st,s=>xs.forEach(x=>s.put(x)))},
+  delMany(st,ids){return this.run(st,s=>ids.forEach(id=>s.delete(id)))}
+};
+
+/* ---------- 상태 & 이동 ---------- */
+const ROOT={c:null,l1:null,l2:null};
+const S={cellars:[],wines:[],tab:'cellar',nav:{...ROOT},info:null,q:'',cf:'all',sort:'recent',filter:null,tmp:[],sugg:[],presetSel:new Set(['red','white','sparkling'])};
+
+function nav(n){
+  S.tab='cellar';S.nav=n;
+  history.pushState({nav:n,depth:(history.state?.depth||0)+1},'');
+  render();window.scrollTo(0,0);
+}
+function up(){
+  if(S.tab==='info'&&S.info){if((history.state?.depth||0)>0)return history.back();S.info=null;history.replaceState({tab:'info',depth:0},'');return render()}
+  if(S.tab!=='cellar')return go('cellar');
+  if((history.state?.depth||0)>0)return history.back();
+  const n=S.nav;
+  S.nav=n.l2!=null?{...n,l2:null}:n.l1!=null?{...n,l1:null}:{...ROOT};
+  history.replaceState({nav:S.nav,depth:0},'');render();
+}
+addEventListener('popstate',e=>{closeSheet();const st=e.state||{};
+  if(st.tab==='info'){S.tab='info';S.info=st.info||null}else{S.tab='cellar';S.nav=st.nav||{...ROOT}}
+  render();window.scrollTo(0,0)});
+function go(tab){
+  if(tab==='cellar'&&S.tab==='cellar'&&S.nav.c){ // 셀러 탭을 다시 누르면 처음으로
+    S.nav={...ROOT};history.replaceState({nav:S.nav,depth:0},'');
+  }
+  if(tab==='info'){S.info=null;history.replaceState({tab:'info',depth:0},'')}
+  else if(S.tab==='info')history.replaceState({nav:S.nav,depth:0},'');
+  S.tab=tab;render();window.scrollTo(0,0);
+}
+
+function setHeader(o){
+  $('#back').style.display=o.back?'':'none';
+  const cr=$('#crumb');cr.textContent=o.crumb||'';cr.style.display=o.crumb?'':'none';
+  $('#title').textContent=o.title;
+  const a=$('#hact');
+  if(o.act){a.style.display='';a.textContent=o.act.label;a.onclick=o.act.fn}else a.style.display='none';
+}
+function render(){
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
+  // 새 와인은 셀러 안에서만 추가
+  $('#fab').style.display=(S.tab==='cellar'&&S.nav.c&&cellarOf(S.nav.c))?'':'none';
+  const v=$('#view');
+  if(S.tab==='cellar')renderCellarTab(v);
+  else if(S.tab==='info')renderInfo(v);
+  else renderMore(v);
+}
+
+/* ---------- 묶기 ---------- */
+function groupBy(ws,dim){
+  const m=new Map();
+  for(const w of ws)for(const k of keysOf(w,dim)){
+    if(!m.has(k))m.set(k,{key:k,count:0,sum:0,rated:0,wines:[]});
+    const g=m.get(k);g.count++;g.wines.push(w);if(w.rating){g.sum+=w.rating;g.rated++}
+  }
+  return [...m.values()].sort((a,b)=>(a.key===NONE)-(b.key===NONE)||b.count-a.count||a.key.localeCompare(b.key,'ko'));
+}
+const inDim=(ws,dim,k)=>k===ALL?ws:ws.filter(w=>keysOf(w,dim).includes(k));
+
+/* ---------- 셀러 탭 ---------- */
+function renderCellarTab(v){
+  const n=S.nav,c=n.c&&cellarOf(n.c);
+  if(!c){S.nav={...ROOT};return renderHome(v)}
+  const [d1,d2]=dims(c),inC=S.wines.filter(w=>w.cellarId===c.id);
+  if(n.l1==null)return renderLevel1(v,c,inC,d1,d2);
+  const inL1=inDim(inC,d1,n.l1);
+  if(n.l1===ALL)return renderWineView(v,{title:`${c.name} 전체`,crumb:c.name},inL1);
+  if(n.l2==null)return renderLevel2(v,c,inL1,d1,d2);
+  const inL2=inDim(inL1,d2,n.l2);
+  renderWineView(v,{title:n.l2===ALL?`${label(d1,n.l1)} 전체`:`${icon(d2,n.l2)} ${label(d2,n.l2)}`,crumb:`${c.name} › ${label(d1,n.l1)}`},inL2);
+}
+
+function renderHome(v){
+  setHeader({title:'나의 와인 셀러'});
+  if(!S.cellars.length){
+    v.innerHTML=`<div class="onb"><div class="big">🍷</div>
+      <h2>먼저 셀러를 만들어 볼까요?</h2>
+      <p class="hint">레드·화이트처럼 큰 범주로 셀러를 만들면,<br>셀러 안은 <b>국가 → 품종</b> 칸으로 자동 정리돼요.</p>
+      <div class="presets">${PRESETS.map(p=>`<button class="pre ${S.presetSel.has(p.key)?'on':''}" style="--c:${p.color}" onclick="togglePreset('${p.key}')">${flatBottle({id:'p',grapes:[]},30,p.color,p.key)}${p.name}<i>✓</i></button>`).join('')}</div>
+      <p class="hint">여러 개 고를 수 있어요. 나중에 언제든 추가하거나 이름을 바꿀 수 있어요.</p>
+      <button class="btn primary" onclick="createPresets()" ${S.presetSel.size?'':'disabled'}>${S.presetSel.size?`셀러 ${S.presetSel.size}개 만들기`:'셀러를 골라 주세요'}</button></div>`;
+    return;
+  }
+  v.innerHTML=S.cellars.map(c=>{
+    const ws=sortRecent(S.wines.filter(w=>w.cellarId===c.id)),[d1]=dims(c);
+    const top=groupBy(ws,d1).filter(g=>g.key!==NONE).slice(0,3);
+    return `<button class="ccard" onclick="nav({c:'${c.id}',l1:null,l2:null})">
+      <div class="ccard-h"><b><span class="dot" style="background:${c.color}"></span>${esc(c.name)}</b><span>${ws.length}병 ›</span></div>
+      ${ws.length?`<div class="bottles">${bottlesRow(ws,16,34)}</div>${top.length?`<div class="ccard-f">${top.map(g=>`${icon(d1,g.key)} ${esc(g.key)} ${g.count}`).join('  ·  ')}</div>`:''}`
+        :`<div class="ccard-f">아직 비어 있어요. 눌러서 와인을 넣어 보세요</div>`}
+    </button>`}).join('')+
+    `<button class="ccard add" onclick="openCellarForm()">+ 새 셀러</button>`;
+}
+function togglePreset(k){S.presetSel.has(k)?S.presetSel.delete(k):S.presetSel.add(k);render()}
+async function createPresets(){
+  const now=Date.now();
+  const list=PRESETS.filter(p=>S.presetSel.has(p.key)).map((p,i)=>({id:uid(),name:p.name,color:p.color,preset:p.key,order:'country-grape',createdAt:now+i}));
+  if(!list.length)return;
+  await DB.putMany('cellars',list);S.cellars.push(...list);render();toast(`셀러 ${list.length}개를 만들었어요`);
+}
+
+function orderSeg(c){
+  return `<div class="order"><span>칸 나누기</span><div class="mini-seg">${[['country-grape','국가 → 품종'],['grape-country','품종 → 국가']].map(([k,l])=>`<button class="${(c.order||'country-grape')===k?'on':''}" onclick="setOrder('${c.id}','${k}')">${l}</button>`).join('')}</div></div>`;
+}
+async function setOrder(id,k){const c=cellarOf(id);if(c.order===k)return;c.order=k;await DB.put('cellars',c);render()}
+
+const emptyComp=t=>`<div class="emptytxt">${t}</div>`;
+function compHTML(dim,subDim,g,i,fn){
+  const subs=subDim?groupBy(g.wines,subDim).map(s=>label(subDim,s.key)):[];
+  return `<button class="comp ${g.key===NONE?'none':''}" onclick="${fn}(${i})">
+    <div class="comp-h"><span class="ic">${icon(dim,g.key)}</span><span class="nm">${esc(label(dim,g.key))}</span><span class="ct"><b>${g.count}</b>병${g.rated?`<span class="r">★ ${(g.sum/g.rated).toFixed(1)}</span>`:''}</span></div>
+    ${subs.length?`<div class="comp-sub">${esc(subs.join(' · '))}</div>`:''}
+    <div class="bottles">${bottlesRow(sortRecent(g.wines),12,30)}</div>
+  </button>`;
+}
+function renderLevel1(v,c,inC,d1,d2){
+  setHeader({title:c.name,crumb:'셀러',back:true,act:{label:'설정',fn:()=>openCellarForm(c.id)}});
+  const gs=groupBy(inC,d1);S.tmp=gs.map(g=>g.key);
+  v.innerHTML=orderSeg(c)+(inC.length
+    ?`<button class="all" onclick="nav({...S.nav,l1:ALL})">🍾 이 셀러 와인 전부 보기 <b>${inC.length}병 ›</b></button>
+      ${(gs.map((g,i)=>compHTML(d1,d2,g,i,'pick1')).join(''))}`
+    :(emptyComp('아직 이 셀러가 비어 있어요<br>오른쪽 아래 <b>+</b> 버튼으로 와인을 넣어 보세요')));
+}
+function pick1(i){nav({...S.nav,l1:S.tmp[i]})}
+function renderLevel2(v,c,inL1,d1,d2){
+  const l1=S.nav.l1;
+  setHeader({title:`${icon(d1,l1)} ${label(d1,l1)}`,crumb:c.name,back:true});
+  const gs=groupBy(inL1,d2);S.tmp=gs.map(g=>g.key);
+  v.innerHTML=inL1.length
+    ?`<button class="all" onclick="nav({...S.nav,l2:ALL})">🍾 ${esc(label(d1,l1))} 와인 전부 보기 <b>${inL1.length}병 ›</b></button>
+      ${(gs.map((g,i)=>compHTML(d2,null,g,i,'pick2')).join(''))}`
+    :(emptyComp('이 칸이 비었어요'));
+}
+function pick2(i){nav({...S.nav,l2:S.tmp[i]})}
+
+/* ---------- 와인 목록 ---------- */
+const SORTS=[['recent','최근 마신 순'],['rating','평점 높은 순'],['vintage','빈티지 최신 순'],['name','이름 순']];
+function sortWines(a){
+  const by={recent:(x,y)=>(y.date||'').localeCompare(x.date||'')||y.createdAt-x.createdAt,
+    rating:(x,y)=>(y.rating||0)-(x.rating||0)||(y.date||'').localeCompare(x.date||''),
+    vintage:(x,y)=>(+y.vintage||0)-(+x.vintage||0),
+    name:(x,y)=>x.name.localeCompare(y.name,'ko')};
+  return [...a].sort(by[S.sort]);
+}
+function sortBar(n){return `<div class="sortbar"><span id="shown">${n}병</span><select onchange="S.sort=this.value;render()">${SORTS.map(([k,l])=>`<option value="${k}" ${S.sort===k?'selected':''}>${l}</option>`).join('')}</select></div>`}
+function renderWineView(v,h,ws){
+  setHeader({...h,back:true});
+  v.innerHTML=ws.length?sortBar(ws.length)+sortWines(ws).map(cardHTML).join(''):`<div class="empty"><p>이 칸이 비었어요.</p></div>`;
+}
+function thumb(w){const p=w.thumb||w.photo;return p?`<div class="thumb" style="background-image:url('${p}')"></div>`:`<div class="thumb">${flatBottle(w,52)}</div>`}
+function cardHTML(w){
+  const place=[w.country&&`${flag(w.country)} ${w.country}`,w.region].filter(Boolean).join(' · ');
+  return `<button class="card" onclick="openDetail('${w.id}')">${thumb(w)}
+    <div class="info">
+      <div class="name">${esc(w.name)}</div>
+      <div class="sub">${esc([w.producer,w.vintage].filter(Boolean).join(' · '))||'&nbsp;'}</div>
+      ${place?`<div class="sub">${esc(place)}</div>`:''}
+      ${w.grapes?.length?`<div class="tags">${w.grapes.map(g=>`<span>${esc(g)}</span>`).join('')}</div>`:''}
+    </div>
+    <div class="right"><span class="dot" style="background:${colorOf(w)}"></span>${w.rating?`<span class="rt">★ ${w.rating}</span>`:''}</div>
+  </button>`;
+}
+
+/* ---------- 바디·산도 막대 ---------- */
+const METER={body:['가벼움','묵직함',5],acid:['순함','상큼함',3],tannin:['부드러움','떫음',5],sweet:['드라이','스위트',5]};
+function meter(kind,v,pick,mx){
+  const [l,r,m0]=METER[kind],max=mx||m0,w=max>=5?24:32;
+  const bar=v?`<i style="--w:${w}%;--x:${(v-1)/(max-1)*(100-w)}%"></i>`:'';
+  return `<div class="meter${pick?' pick':''}${pick&&!v?' unset':''}"><span>${l}</span><div class="track"${pick?` onclick="pickMeter(event,'${kind}')"`:''}>${bar}</div><span>${r}</span></div>`;
+}
+/* ---------- 정보 탭: 국가별 품종과 맛의 특징 ---------- */
+// b 바디 · a 산도 · tn 탄닌 · s 단맛 (1~5)
+const GP={
+'카베르네 소비뇽':{t:'red',b:5,a:3,tn:5,ar:'블랙커런트 · 블랙체리 · 삼나무 · 피망 · 흑연',d:'껍질이 두꺼워 색이 진하고 탄닌이 단단해요. 오크 숙성과 오랜 보관에 잘 어울리는, 레드의 기준 같은 품종.'},
+'메를로':{t:'red',b:4,a:3,tn:3,ar:'자두 · 블랙체리 · 초콜릿 · 허브',d:'카베르네 소비뇽보다 탄닌이 부드럽고 과일 맛이 둥글어요. 레드를 처음 마실 때 편한 품종.'},
+'피노 누아':{t:'red',b:2,a:4,tn:2,ar:'체리 · 라즈베리 · 장미 · 버섯 · 흙',d:'색이 옅고 가볍지만 향이 섬세하고 복합적이에요. 서늘한 곳에서 잘 자라고 산지 특징이 잘 드러나요.'},
+'시라/쉬라즈':{t:'red',b:5,a:3,tn:4,ar:'블랙베리 · 후추 · 훈연 · 고기 · 올리브',d:'프랑스식(시라)은 후추와 짭짤한 맛이 살아 있고, 호주식(쉬라즈)은 잼 같은 진한 과일 맛이 강해요.'},
+'말벡':{t:'red',b:4,a:3,tn:4,ar:'블랙베리 · 자두 · 제비꽃 · 코코아',d:'짙은 보라색에 과일 맛이 풍부하고 탄닌은 부드러운 편. 고기 요리와 특히 잘 맞아요.'},
+'산지오베제':{t:'red',b:3,a:5,tn:4,ar:'체리 · 토마토잎 · 허브 · 가죽 · 에스프레소',d:'산미가 높고 짭짤한 허브 느낌이 있어 토마토 소스 요리와 잘 어울려요.'},
+'네비올로':{t:'red',b:4,a:5,tn:5,ar:'장미 · 타르 · 체리 · 감초 · 트러플',d:'색은 옅은데 탄닌과 산미가 아주 강해요. 오래 숙성할수록 장미와 타르 향이 피어나요.'},
+'템프라니요':{t:'red',b:4,a:3,tn:4,ar:'체리 · 무화과 · 가죽 · 담배 · 바닐라',d:'스페인의 대표 품종. 오크 숙성을 길게 하면 바닐라 향과 부드러운 질감이 생겨요.'},
+'그르나슈':{t:'red',b:3,a:2,tn:2,ar:'딸기 · 라즈베리 · 시나몬 · 감초',d:'붉은 과일 향에 알코올이 높고 탄닌이 부드러워요. 다른 품종과 블렌딩을 많이 해요.'},
+'진판델':{t:'red',b:4,a:2,tn:3,ar:'블랙베리 잼 · 무화과 · 후추 · 달콤한 향신료',d:'잘 익은 과일 맛이 진하고 알코올이 높아요. 이탈리아의 프리미티보와 같은 품종이에요.'},
+'카베르네 프랑':{t:'red',b:3,a:4,tn:3,ar:'라즈베리 · 피망 · 제비꽃 · 흑연',d:'카베르네 소비뇽의 부모 품종. 더 가볍고 허브·피망 향이 뚜렷해요.'},
+'카르메네르':{t:'red',b:4,a:2,tn:3,ar:'블랙베리 · 피망 · 후추 · 초콜릿',d:'원래 보르도 품종인데 지금은 칠레를 대표해요. 부드러운 탄닌에 피망 같은 녹색 향이 특징.'},
+'가메':{t:'red',b:1,a:4,tn:1,ar:'딸기 · 체리 · 바나나 · 꽃',d:'아주 가볍고 과일 향이 톡톡 튀어요. 살짝 차갑게 마시면 좋아요.'},
+'투리가 나시오날':{t:'red',b:5,a:3,tn:4,ar:'블랙베리 · 제비꽃 · 베르가못 · 허브',d:'포트와인의 핵심 품종. 진하고 향이 화려해서 드라이 레드로도 많이 나와요.'},
+'피노타주':{t:'red',b:4,a:3,tn:3,ar:'자두 · 훈연 · 커피 · 흙',d:'남아공에서 피노 누아와 생소를 교배해 만든 품종. 스모키한 향이 특징이에요.'},
+'블라우프랭키쉬':{t:'red',b:3,a:4,tn:3,ar:'블랙베리 · 체리 · 후추',d:'산미가 살아 있고 후추 향이 나는 오스트리아의 대표 레드.'},
+'츠바이겔트':{t:'red',b:2,a:3,tn:2,ar:'체리 · 라즈베리 · 후추',d:'가볍고 과일 향이 산뜻한 오스트리아 레드.'},
+'바르베라':{t:'red',b:3,a:5,tn:2,ar:'체리 · 자두 · 감초',d:'탄닌은 적고 산미가 높아 음식과 편하게 어울리는 데일리 레드.'},
+'몬테풀치아노':{t:'red',b:4,a:3,tn:3,ar:'블랙체리 · 자두 · 오레가노',d:'진한 색에 과일 맛이 풍부하고 가격 대비 만족도가 높아요.'},
+'무르베드르':{t:'red',b:5,a:2,tn:5,ar:'블랙베리 · 고기 · 흙 · 후추',d:'탄닌이 아주 강하고 야성적인 맛. 스페인에서는 모나스트렐이라고 불러요.'},
+'샤르도네':{t:'white',b:4,a:3,s:1,ar:'사과 · 레몬 · 버터 · 바닐라 · 토스트',d:'오크 숙성을 하면 버터·바닐라 향의 묵직한 맛, 안 하면 사과·레몬의 깔끔한 맛. 만드는 방법에 따라 크게 달라져요.'},
+'소비뇽 블랑':{t:'white',b:2,a:5,s:1,ar:'자몽 · 풋풀 · 패션프루트 · 구스베리',d:'풀 향과 상큼한 산미가 강해요. 차갑게 마시면 해산물·샐러드와 잘 맞아요.'},
+'리슬링':{t:'white',b:2,a:5,s:3,ar:'라임 · 청사과 · 꿀 · 꽃 · 페트롤',d:'산미가 아주 높고, 드라이부터 아주 달콤한 것까지 다양해요. 라벨의 단맛 표기를 꼭 보세요.'},
+'피노 그리지오':{t:'white',b:2,a:3,s:1,ar:'배 · 레몬 · 아몬드',d:'이탈리아식(피노 그리지오)은 가볍고 깔끔하고, 프랑스 알자스식(피노 그리)은 더 진하고 풍부해요.'},
+'슈냉 블랑':{t:'white',b:3,a:5,s:2,ar:'사과 · 모과 · 꿀 · 밀랍',d:'산미가 높고 드라이·스위트·스파클링까지 다양하게 만들어져요.'},
+'게뷔르츠트라미너':{t:'white',b:4,a:1,s:2,ar:'리치 · 장미 · 생강 · 열대과일',d:'향이 아주 화려하고 산미가 낮아요. 매콤한 아시아 음식과 잘 어울려요.'},
+'비오니에':{t:'white',b:4,a:2,s:1,ar:'살구 · 복숭아 · 꽃',d:'꽃과 핵과일 향이 풍성하고 질감이 둥글어요.'},
+'알바리뇨':{t:'white',b:2,a:5,s:1,ar:'레몬 · 복숭아 · 바다 내음',d:'상큼하고 짭짤한 바다 느낌이 있어 해산물과 잘 맞아요.'},
+'그뤼너 펠트리너':{t:'white',b:2,a:4,s:1,ar:'라임 · 백후추 · 풋채소',d:'오스트리아 대표 화이트. 백후추 같은 알싸함이 특징이에요.'},
+'세미용':{t:'white',b:3,a:2,s:2,ar:'레몬 · 꿀 · 밀랍 · 무화과',d:'소비뇽 블랑과 섞어 보르도 화이트를, 귀부 포도로 소테른 디저트 와인을 만들어요.'},
+'모스카토':{t:'white',b:1,a:2,s:4,ar:'복숭아 · 오렌지꽃 · 청포도',d:'포도 그 자체 같은 달콤한 향. 가볍고 알코올이 낮은 달콤한 와인이 많아요.'},
+'글레라':{t:'white',b:1,a:3,s:2,ar:'청사과 · 배 · 하얀 꽃',d:'이탈리아 프로세코를 만드는 품종. 가볍고 과일 향이 산뜻해요.'},
+'토론테스':{t:'white',b:2,a:2,s:1,ar:'장미 · 복숭아 · 레몬',d:'향은 달콤하고 화려한데 맛은 드라이한 아르헨티나 화이트.'}
+};
+const INFO=[
+['프랑스','라벨에 품종 대신 산지 이름을 쓰는 경우가 많아요. 산지마다 쓰는 품종이 정해져 있어요.',[['카베르네 소비뇽','보르도 좌안 · 메독, 포이악, 마고'],['메를로','보르도 우안 · 생테밀리옹, 포므롤'],['피노 누아','부르고뉴 레드, 샴페인'],['샤르도네','부르고뉴 화이트(샤블리, 뫼르소), 샴페인'],['시라/쉬라즈','북부 론 · 에르미타주, 코트 로티'],['그르나슈','남부 론 · 샤토뇌프 뒤 파프'],['소비뇽 블랑','루아르(상세르), 보르도 화이트'],['슈냉 블랑','루아르 · 부브레'],['리슬링','알자스 · 독일보다 드라이하고 묵직해요'],['가메','보졸레']]],
+['이탈리아','토착 품종이 수백 가지예요. 대부분 산미가 좋아 음식과 함께 마시기 좋아요.',[['산지오베제','토스카나 · 키안티, 브루넬로 디 몬탈치노'],['네비올로','피에몬테 · 바롤로, 바르바레스코'],['바르베라','피에몬테의 데일리 레드'],['몬테풀치아노','아브루초'],['진판델','풀리아 · 여기서는 프리미티보라고 불러요'],['피노 그리지오','베네토, 프리울리'],['글레라','베네토 · 프로세코'],['모스카토','피에몬테 · 모스카토 다스티(달콤한 스파클링)']]],
+['스페인','라벨에 오크 숙성 기간을 표시해요. 크리안사 < 레세르바 < 그란 레세르바 순으로 길어요.',[['템프라니요','리오하, 리베라 델 두에로'],['그르나슈','가르나차 · 프리오랏, 나바라'],['무르베드르','모나스트렐 · 후미야 등 남동부'],['알바리뇨','리아스 바이사스(북서부 해안)']]],
+['미국','라벨에 품종을 크게 써서 고르기 쉬워요. 햇볕이 좋아 과일 맛이 진한 편이에요.',[['카베르네 소비뇽','나파 밸리 · 진하고 부드러운 고급 레드'],['샤르도네','캘리포니아 · 버터·바닐라 스타일이 유명'],['피노 누아','소노마, 오리건 윌래밋 밸리'],['진판델','캘리포니아의 상징 같은 품종'],['메를로','워싱턴주']]],
+['칠레','가성비 좋은 와인이 많아요. 안데스 산맥과 바다 덕분에 과일 맛이 깨끗해요.',[['카르메네르','칠레를 대표하는 품종'],['카베르네 소비뇽','마이포 밸리'],['소비뇽 블랑','카사블랑카 밸리 등 바다 가까운 서늘한 곳'],['시라/쉬라즈','콜차구아 밸리'],['피노 누아','서늘한 해안 산지']]],
+['아르헨티나','고도가 높은 포도밭이 많아 색이 진하고 향이 선명해요.',[['말벡','멘도사 · 아르헨티나의 대표'],['카베르네 소비뇽','멘도사'],['토론테스','살타 · 꽃 향 화이트']]],
+['호주','라벨에 품종이 적혀 있고, 진하고 과일 맛이 풍부한 스타일이 많아요.',[['시라/쉬라즈','바로사 밸리, 맥라렌 베일 · 호주의 대표'],['카베르네 소비뇽','마거릿 리버, 쿠나와라'],['샤르도네','마거릿 리버, 야라 밸리'],['리슬링','클레어 밸리, 이든 밸리 · 드라이하고 라임 향'],['그르나슈','바로사, 맥라렌 베일']]],
+['뉴질랜드','서늘한 섬나라라 산미가 선명하고 향이 생생해요.',[['소비뇽 블랑','말버러 · 세계적으로 유명한 스타일'],['피노 누아','센트럴 오타고, 마틴버러'],['샤르도네','혹스베이 등'],['피노 그리지오','여기서는 피노 그리라고 불러요']]],
+['독일','서늘한 기후라 산미가 높아요. 라벨의 trocken은 드라이라는 뜻이에요.',[['리슬링','모젤, 라인가우 · 독일의 대표'],['피노 누아','슈페트부르군더 · 바덴, 아르'],['피노 그리지오','그라우부르군더']]],
+['포르투갈','토착 품종이 많고 여러 품종을 섞는 블렌딩이 흔해요.',[['투리가 나시오날','도우루 · 포트와인과 드라이 레드'],['템프라니요','틴타 호리스, 아라고네스라고 불러요'],['알바리뇨','비뉴 베르드 · 알바리뉴']]],
+['남아프리카공화국','유럽과 신대륙의 중간 스타일이고 가성비가 좋아요.',[['슈냉 블랑','가장 많이 심는 화이트(스틴)'],['피노타주','남아공에서 태어난 품종'],['카베르네 소비뇽','스텔렌보스'],['시라/쉬라즈','스와틀랜드 등']]],
+['오스트리아','깔끔하고 산미가 좋은 화이트와 후추 향 레드가 특징이에요.',[['그뤼너 펠트리너','오스트리아의 대표 화이트'],['블라우프랭키쉬','부르겐란트'],['츠바이겔트','가장 많이 심는 레드'],['리슬링','바하우']]]
+];
+function openCountry(i){S.tab='info';S.info=i;history.pushState({tab:'info',info:i,depth:(history.state?.depth||0)+1},'');render();window.scrollTo(0,0)}
+function renderInfo(v){
+  const ci=S.info;
+  if(ci==null||!INFO[ci]){
+    setHeader({title:'정보'});
+    v.innerHTML=INFO.map(([c,intro,gs],i)=>`<button class="ctry" onclick="openCountry(${i})">
+      <div class="ctry-h"><span class="fl">${flag(c)}</span><span>${c}</span><span>${gs.length}개 품종 ›</span></div>
+      <p>${intro}</p><div class="gl">${gs.map(g=>g[0]).join(' · ')}</div></button>`).join('');
+    return;
+  }
+  const [c,intro,gs]=INFO[ci];
+  setHeader({title:`${flag(c)} ${c}`,crumb:'정보',back:true});
+  v.innerHTML=`<div class="intro">${intro}</div>`+gs.map(([g,where])=>{
+    const p=GP[g],n=S.wines.filter(w=>w.country===c&&(w.grapes||[]).includes(g)).length;
+    return `<div class="gcard"><div class="gcard-h"><span class="dot" style="background:${p.t==='red'?'#9b2335':'#d9c56a'}"></span>${g}<small>${p.t==='red'?'레드':'화이트'}</small></div>
+      <div class="where">${where}</div><p>${p.d}</p><div class="ar">향 · ${p.ar}</div>
+      <div class="meters">${meter('body',p.b)}${p.t==='red'?meter('tannin',p.tn):meter('sweet',p.s)}${meter('acid',p.a,0,5)}</div>
+      ${n?`<div class="mine">이 나라 ${g} 와인을 ${n}병 마셨어요</div>`:''}</div>`}).join('');
+}
+/* ---------- 통계 탭 ---------- */
+function renderMore(v){
+  setHeader({title:'통계'});
+  const W=S.wines,rated=W.filter(w=>w.rating);
+  const avg=rated.length?(rated.reduce((s,w)=>s+w.rating,0)/rated.length).toFixed(1):'-';
+  const gc=groupBy(W,'country').filter(g=>g.key!==NONE),gg=groupBy(W,'grape').filter(g=>g.key!==NONE);
+  const byCellar=S.cellars.map(c=>({c,n:W.filter(w=>w.cellarId===c.id).length})).filter(x=>x.n);
+  const top=[...rated].sort((a,b)=>b.rating-a.rating||(b.date||'').localeCompare(a.date||'')).slice(0,3);
+  S.rank={country:gc.slice(0,5).map(g=>g.key),grape:gg.slice(0,5).map(g=>g.key)};
+  const rank=(dim,gs)=>{const max=gs[0]?.count||1;return gs.slice(0,5).map((g,i)=>`<button class="grow" onclick="rankPick('${dim}',${i})"><span class="gi">${icon(dim,g.key)}</span><div class="gm"><div class="gn">${esc(g.key)}</div><div class="bar">${byCellarBar(g.wines,max)}</div></div><div class="gc"><b>${g.count}</b>병</div></button>`).join('')};
+  v.innerHTML=`
+    <div class="stats">
+      <div><b>${W.length}</b><span>마신 와인</span></div>
+      <div><b>${gc.length}</b><span>국가</span></div>
+      <div><b>${gg.length}</b><span>품종</span></div>
+      <div><b>${S.cellars.length}</b><span>셀러</span></div>
+      <div><b>${avg}</b><span>평균 평점</span></div>
+      <div><b>${W.filter(w=>w.date?.startsWith(todayLocal().slice(0,4))).length}</b><span>올해 마신 병</span></div>
+    </div>
+    ${byCellar.length?`<h3>셀러별</h3>
+      <div class="typebar">${byCellar.map(x=>`<i style="width:${x.n/W.length*100}%;background:${x.c.color}"></i>`).join('')}</div>
+      <div class="legend">${byCellar.sort((a,b)=>b.n-a.n).map(x=>`<span><i style="background:${x.c.color}"></i>${esc(x.c.name)} ${x.n}</span>`).join('')}</div>`:''}
+    ${gc.length?`<h3>많이 마신 국가</h3>${rank('country',gc)}`:''}
+    ${gg.length?`<h3>많이 마신 품종</h3>${rank('grape',gg)}`:''}
+    ${top.length?`<h3>최고 평점</h3>${top.map(cardHTML).join('')}`:''}`;
+}
+function byCellarBar(ws,max){const m={};ws.forEach(w=>m[w.cellarId]=(m[w.cellarId]||0)+1);return Object.entries(m).map(([id,n])=>`<i style="width:${n/max*100}%;background:${cellarOf(id)?.color||'#666'}"></i>`).join('')}
+function rankPick(dim,i){
+  const k=S.rank[dim][i],ws=S.wines.filter(w=>keysOf(w,dim).includes(k));
+  openSheet(`<div class="sh-head"><button class="link" onclick="closeSheet()">닫기</button><b>${icon(dim,k)} ${esc(k)} · ${ws.length}병</b><span style="width:34px"></span></div>${sortWines(ws).map(cardHTML).join('')}`);
+}
+
+/* ---------- 시트 ---------- */
+function openSheet(html){const s=$('#sheet'),p=s.querySelector('.panel');p.innerHTML=html;p.scrollTop=0;s.classList.add('open');document.body.style.overflow='hidden'}
+function closeSheet(){$('#sheet').classList.remove('open');document.body.style.overflow=''}
+$('#sheet').onclick=e=>{if(e.target.id==='sheet'&&!$('#wf')&&!$('#cf'))closeSheet()};
+
+/* ---------- 셀러 만들기 / 설정 ---------- */
+let CF=null;
+function openCellarForm(id){
+  const c=id?cellarOf(id):null;
+  CF={id:c?.id||null,color:c?.color||PALETTE[S.cellars.length%PALETTE.length],order:c?.order||'country-grape'};
+  const n=c?S.wines.filter(w=>w.cellarId===c.id).length:0;
+  openSheet(`<form id="cf" onsubmit="saveCellar(event)" autocomplete="off">
+    <div class="sh-head"><button type="button" class="link" onclick="closeSheet()">취소</button><b>${c?'셀러 설정':'새 셀러'}</b><button class="link strong">저장</button></div>
+    <label>셀러 이름 *<input name="name" required maxlength="20" value="${esc(c?.name)}" placeholder="예) 레드, 데일리 와인, 선물 받은 와인"></label>
+    ${!c&&remainingPresets().length?`<div class="qp">${remainingPresets().map(p=>`<button type="button" onclick="quickPreset('${p.key}')"><span class="dot" style="background:${p.color}"></span>${p.name}</button>`).join('')}</div>`:''}
+    <div class="lab">색상</div><div class="swatches" id="sw"></div>
+    <div class="lab">셀러 안의 칸 나누기</div><div class="seg2" id="oseg"></div>
+    <p class="hint" id="ohint"></p>
+    <button class="btn primary">저장</button>
+    ${c?`<button type="button" class="btn danger" onclick="delCellar('${c.id}')">셀러 삭제${n?` (와인 ${n}병 포함)`:''}</button>`:''}
+  </form>`);
+  renderSw();renderOseg();
+}
+const remainingPresets=()=>PRESETS.filter(p=>!S.cellars.some(c=>c.preset===p.key||c.name===p.name));
+function quickPreset(k){const p=PRESETS.find(x=>x.key===k);$('#cf [name=name]').value=p.name;CF.color=p.color;CF.preset=p.key;renderSw()}
+function renderSw(){$('#sw').innerHTML=PALETTE.map(p=>`<button type="button" class="${CF.color===p?'on':''}" style="--c:${p}" onclick="CF.color='${p}';renderSw()" aria-label="색상"></button>`).join('')}
+function renderOseg(){
+  $('#oseg').innerHTML=[['country-grape','국가 → 품종'],['grape-country','품종 → 국가']].map(([k,l])=>`<button type="button" class="${CF.order===k?'on':''}" onclick="CF.order='${k}';renderOseg()">${l}</button>`).join('');
+  $('#ohint').textContent=CF.order==='country-grape'?'예) 이탈리아 칸을 열면 그 안에 산지오베제·네비올로 칸이 있어요.':'예) 피노 누아 칸을 열면 그 안에 프랑스·미국·뉴질랜드 칸이 있어요.';
+}
+async function saveCellar(e){
+  e.preventDefault();
+  const name=String(new FormData($('#cf')).get('name')||'').trim();if(!name)return;
+  const old=CF.id&&cellarOf(CF.id);
+  const c={...(old||{}),id:CF.id||uid(),name,color:CF.color,order:CF.order,createdAt:old?.createdAt||Date.now()};
+  if(!old&&CF.preset&&PRESETS.find(p=>p.key===CF.preset)?.name===name)c.preset=CF.preset;
+  await DB.put('cellars',c);
+  S.cellars=S.cellars.filter(x=>x.id!==c.id).concat(c).sort((a,b)=>a.createdAt-b.createdAt);
+  closeSheet();
+  if(old){render();toast('셀러를 수정했어요')}
+  else{toast(`'${name}' 셀러를 만들었어요`);nav({c:c.id,l1:null,l2:null})}
+}
+async function delCellar(id){
+  const c=cellarOf(id),ids=S.wines.filter(w=>w.cellarId===id).map(w=>w.id);
+  if(!await ask(`'${c.name}' 셀러를 삭제할까요?`,ids.length?`안에 있는 와인 ${ids.length}병의 기록도 함께 지워지고,\n되돌릴 수 없어요.`:'되돌릴 수 없어요.'))return;
+  await DB.delMany('wines',ids);await DB.delMany('cellars',[id]);
+  S.wines=S.wines.filter(w=>w.cellarId!==id);S.cellars=S.cellars.filter(x=>x.id!==id);
+  closeSheet();S.nav={...ROOT};history.replaceState({nav:S.nav,depth:0},'');render();toast('셀러를 삭제했어요');
+}
+
+/* ---------- 와인 상세 ---------- */
+function openDetail(id){
+  const w=S.wines.find(x=>x.id===id);if(!w)return;
+  const c=cellarOf(w.cellarId);
+  const rows=[['셀러',c?.name],['생산자',w.producer],['빈티지',w.vintage],['국가',w.country&&`${flag(w.country)} ${w.country}`],['지역',w.region],['품종',(w.grapes||[]).join(', ')],['알코올',w.abv&&`${w.abv}%`],['가격',w.price&&`${Number(w.price).toLocaleString('ko-KR')}원`],['마신 날',w.date],['마신 곳',w.place]].filter(r=>r[1]);
+  openSheet(`
+    <div class="sh-head"><button class="link" onclick="closeSheet()">닫기</button><button class="link strong" onclick="openForm('${w.id}')">수정</button></div>
+    ${w.photo?`<img class="hero" src="${w.photo}" alt="">`:`<div class="stage">${flatBottle(w,170)}</div>`}
+    <h2>${esc(w.name)}</h2>
+    ${w.rating?`<div class="bigstars">${'★'.repeat(w.rating)}<span>${'★'.repeat(5-w.rating)}</span></div>`:''}
+    <dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+    ${w.body||w.acid?`<div class="meters">${w.body?meter('body',w.body):''}${w.acid?meter('acid',w.acid):''}</div>`:''}
+    ${w.pairing?.length?`<h3>어울리는 음식</h3><div class="ptags">${w.pairing.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
+    ${w.notes?`<h3>테이스팅 노트</h3><p class="notes">${esc(w.notes)}</p>`:''}
+    <button class="btn danger" style="margin-top:26px" onclick="delWine('${w.id}')">이 기록 삭제</button>`);
+}
+async function delWine(id){
+  if(!await ask('이 와인 기록을 삭제할까요?','되돌릴 수 없어요.'))return;
+  await DB.delMany('wines',[id]);S.wines=S.wines.filter(w=>w.id!==id);closeSheet();render();toast('삭제했어요');
+}
+
+/* ---------- 와인 추가 / 수정 ---------- */
+let F=null;
+function openForm(id){
+  const w=id?S.wines.find(x=>x.id===id):null;
+  // 새 와인은 지금 열어 둔 셀러에 들어감. 보고 있는 칸(국가·품종)도 미리 채워 줌
+  const n=S.nav,c=w?cellarOf(w.cellarId):(S.tab==='cellar'&&n.c&&cellarOf(n.c));
+  if(!c){toast('셀러를 먼저 열어 주세요');return}
+  const pre={country:'',grapes:[]};
+  if(!w){const [d1,d2]=dims(c);
+    for(const [d,k] of [[d1,n.l1],[d2,n.l2]])if(k&&k!==ALL&&k!==NONE){d==='country'?pre.country=k:pre.grapes.push(k)}}
+  F={id:w?.id||null,cellarId:c.id,grapes:[...(w?.grapes||pre.grapes)],rating:w?.rating||0,photo:w?.photo||null,body:w?.body||0,acid:w?.acid||0,pairing:[...(w?.pairing||[])]};
+  const countries=[...new Set([...S.wines.map(x=>x.country).filter(Boolean),...Object.keys(COUNTRIES)])];
+  openSheet(`<form id="wf" onsubmit="saveWine(event)" autocomplete="off">
+    <div class="sh-head"><button type="button" class="link" onclick="${id?`openDetail('${id}')`:'closeSheet()'}">취소</button><b class="fh">${w?'와인 수정':'새 와인'}<small>${esc(c.name)} 셀러</small></b><button class="link strong" type="submit">저장</button></div>
+    <label class="photo" id="photoBox"><span id="photoTxt"></span><input type="file" accept="image/*" hidden onchange="pickPhoto(this)"></label>
+    <button type="button" class="rmphoto" id="rmPhoto" onclick="F.photo=null;renderPhoto()">사진 삭제</button>
+    <label>와인 이름 *<input name="name" id="wname" required value="${esc(w?.name)}" placeholder="영문으로 검색  예) Cloudy Bay" autocapitalize="words" spellcheck="false"></label>
+    <div class="ac" id="ac"></div><div class="filled" id="filled" hidden></div>
+    <div class="row2">
+      <label>국가<input name="country" list="clist" value="${esc(w?.country??pre.country)}" placeholder="프랑스"></label>
+      <label>지역<input name="region" value="${esc(w?.region)}" placeholder="보르도"></label>
+    </div>
+    <datalist id="clist">${countries.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+    <div class="lab">품종 <small>(블렌딩이면 여러 개 선택)</small></div>
+    <div class="grapes" id="gchips"></div>
+    <input id="gin" placeholder="품종 검색 또는 직접 입력" enterkeyhint="done">
+    <div class="sugg" id="gsugg"></div>
+    <label>생산자<input name="producer" value="${esc(w?.producer)}" placeholder="와이너리"></label>
+    <div class="lab">바디 · 산도</div><div class="meters" id="fmeters"></div>
+    <label>알코올 도수(%)<input name="abv" inputmode="decimal" maxlength="4" value="${esc(w?.abv)}" placeholder="13.5"></label>
+    <div class="lab">어울리는 음식</div><div class="ptags" id="fpair"></div>
+    <div class="row2">
+      <label>빈티지<input name="vintage" inputmode="numeric" maxlength="4" value="${esc(w?.vintage)}" placeholder="2019"></label>
+      <label>가격(원)<input name="price" inputmode="numeric" value="${esc(w?.price)}" placeholder="45000"></label>
+    </div>
+    <div class="lab">평점</div><div class="stars" id="stars"></div>
+    <div class="row2">
+      <label>마신 날<input type="date" name="date" value="${esc(w?.date||todayLocal())}"></label>
+      <label>마신 곳<input name="place" value="${esc(w?.place)}" placeholder="집, 레스토랑…"></label>
+    </div>
+    <label>테이스팅 노트<textarea name="notes" id="notes" rows="5" placeholder="아래 예시를 누르거나 자유롭게 적어 보세요">${esc(w?.notes)}</textarea></label>
+    <div class="ntabs" id="ntabs"></div><div class="sugg" id="nsugg"></div>
+    <button class="btn primary" type="submit">저장</button>
+  </form>`);
+  renderGrapes();renderStars();renderPhoto();renderSugg();renderFMeters();renderPair();
+  noteTab=Object.keys(NOTE_TAGS)[0];renderNoteChips();$('#notes').oninput=renderNoteChips;
+  const wn=$('#wname');wn.oninput=()=>{clearTimeout(acT);acT=setTimeout(renderAC,120)};wn.onblur=()=>setTimeout(()=>{$('#ac')&&($('#ac').innerHTML='')},200);
+  const gin=$('#gin');
+  gin.oninput=renderSugg;
+  gin.onkeydown=e=>{if(e.key==='Enter'||e.key===','){e.preventDefault();if(gin.value.trim())addGrape(gin.value,true)}};
+}
+/* 와인 이름 자동완성: X-Wines(CC0) 약 10만 종 + 내 기록. 처음 쓸 때 한 번 받아 두고 이후엔 오프라인 */
+const fold=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+let WDB=null,WDBp=null,acT,AC=[];
+function loadWDB(){
+  return WDBp||(WDBp=fetch('data/wines-v2.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+    const hay=d.d.map(([n,wi,ri,t,gs])=>fold(d.w[wi]+' '+n+' '+d.r[ri][0]+' '+gs.map(g=>d.g[g]).join(' ')));
+    WDB={...d,hay};return WDB;
+  }).catch(e=>{WDBp=null;throw e}));
+}
+const fullName=(n,win)=>fold(n).includes(fold(win))?n:`${win} ${n}`;
+async function renderAC(){
+  const box=$('#ac'),q=$('#wname')?.value.trim()||'';
+  $('#filled').hidden=true;
+  if(q.length<2){box.innerHTML='';return}
+  if(!WDB){box.innerHTML='<div class="msg">와인 목록 불러오는 중… (처음 한 번만)</div>';
+    try{await loadWDB()}catch(e){box.innerHTML='<div class="msg">와인 목록을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</div>';return}
+    if(($('#wname')?.value.trim()||'')!==q)return;}
+  const toks=fold(q).split(/\s+/).filter(Boolean),key=cellarOf(F.cellarId)?.preset,ti=WDB.t.indexOf(key);
+  // 내 기록에서 먼저
+  const mine=[],seen=new Set();
+  for(const w of sortRecent(S.wines)){const h=fold(w.name+' '+(w.producer||''));if(toks.every(t=>h.includes(t))&&!seen.has(fold(w.name))){seen.add(fold(w.name));mine.push({mine:w})}if(mine.length>=2)break}
+  const hit=[],other=[];
+  for(let i=0;i<WDB.hay.length&&hit.length<40;i++){const h=WDB.hay[i];if(toks.every(t=>h.includes(t)))(ti<0||WDB.d[i][3]===ti?hit:other).push(i)}
+  const head=fold(q);
+  const score=i=>{const [n,wi]=WDB.d[i];const a=fold(fullName(n,WDB.w[wi]));return a.startsWith(head)?0:fold(WDB.w[wi]).startsWith(toks[0])||fold(n).startsWith(toks[0])?1:2};
+  const pick=[...hit.sort((a,b)=>score(a)-score(b)),...other].slice(0,6-mine.length).map(i=>({i}));
+  AC=[...mine,...pick];
+  if(!AC.length){box.innerHTML='<div class="msg">찾는 와인이 없어요. 그대로 입력해서 저장하면 돼요.</div>';return}
+  box.innerHTML=AC.map((a,k)=>{
+    if(a.mine){const w=a.mine;return `<button type="button" onmousedown="event.preventDefault()" onclick="pickAC(${k})"><b>${esc(w.name)}<em>내 기록</em></b><small>${esc([w.country,w.region,(w.grapes||[]).join(', ')].filter(Boolean).join(' · '))}</small></button>`}
+    const [n,wi,ri,,gs]=WDB.d[a.i],[rn,ci]=WDB.r[ri];
+    return `<button type="button" onmousedown="event.preventDefault()" onclick="pickAC(${k})"><b>${esc(fullName(n,WDB.w[wi]))}</b><small>${esc([WDB.c[ci],rn,gs.map(g=>WDB.g[g]).join(', ')].filter(Boolean).join(' · '))}</small></button>`;
+  }).join('');
+}
+function pickAC(k){
+  const a=AC[k],f=$('#wf');if(!a)return;let v;
+  if(a.mine){const w=a.mine;v={name:w.name,producer:w.producer,country:w.country,region:w.region,grapes:w.grapes||[],body:w.body,acid:w.acid,abv:w.abv,pairing:w.pairing||[]}}
+  else{const [n,wi,ri,,gs,b,ac,abv,fs]=WDB.d[a.i],[rn,ci]=WDB.r[ri];v={name:fullName(n,WDB.w[wi]),producer:WDB.w[wi],country:WDB.c[ci],region:rn,grapes:gs.map(g=>WDB.g[g]),body:b,acid:ac,abv:abv?String(abv/10):'',pairing:fs.map(x=>WDB.f[x])}}
+  f.elements.name.value=v.name;
+  for(const k of ['producer','country','region','abv'])if(v[k])f.elements[k].value=v[k];
+  if(v.body)F.body=v.body;if(v.acid)F.acid=v.acid;if(v.pairing?.length)F.pairing=[...v.pairing];renderFMeters();renderPair();
+  if(v.grapes.length){F.grapes=[...v.grapes];renderGrapes();renderSugg()}
+  $('#ac').innerHTML='';
+  const fl=$('#filled');fl.textContent='✓ 자동 완성';fl.hidden=false;
+}
+/* 테이스팅 노트 예시: 누르면 "향: 체리, 바닐라"처럼 항목별 줄로 들어가고, 다시 누르면 빠짐 */
+let noteTab='';
+function noteSec(text,g){const line=text.split('\n').find(l=>l.startsWith(g+':'));return line?line.slice(g.length+1).split(',').map(s=>s.trim()).filter(Boolean):[]}
+function setNoteSec(text,g,items){
+  const lines=text?text.split('\n'):[],i=lines.findIndex(l=>l.startsWith(g+':')),line=items.length?`${g}: ${items.join(', ')}`:null;
+  if(i>=0){line?lines[i]=line:lines.splice(i,1)}
+  else if(line){const order=Object.keys(NOTE_TAGS);let pos=0;
+    lines.forEach((l,j)=>{const k=order.find(o=>l.startsWith(o+':'));if(k&&order.indexOf(k)<order.indexOf(g))pos=j+1});
+    lines.splice(pos,0,line)}
+  return lines.join('\n');
+}
+function toggleNote(i){
+  const ta=$('#notes'),t=NOTE_TAGS[noteTab][i],items=noteSec(ta.value,noteTab);
+  ta.value=setNoteSec(ta.value,noteTab,items.includes(t)?items.filter(x=>x!==t):[...items,t]);renderNoteChips();
+}
+function renderNoteChips(){
+  const text=$('#notes').value,items=noteSec(text,noteTab);
+  $('#ntabs').innerHTML=Object.keys(NOTE_TAGS).map(k=>{const n=noteSec(text,k).length;return `<button type="button" class="${k===noteTab?'on':''}" onclick="noteTab='${k}';renderNoteChips()">${k}${n?`<em>${n}</em>`:''}</button>`}).join('');
+  $('#nsugg').innerHTML=NOTE_TAGS[noteTab].map((t,i)=>`<button type="button" class="${items.includes(t)?'on':''}" onclick="toggleNote(${i})">${t}</button>`).join('');
+}
+function renderCPick(){$('#cpick').innerHTML=S.cellars.map(c=>`<button type="button" class="${F.cellarId===c.id?'on':''}" onclick="F.cellarId='${c.id}';renderCPick()"><span class="dot" style="background:${c.color}"></span>${esc(c.name)}</button>`).join('')}
+function renderFMeters(){$('#fmeters').innerHTML=meter('body',F.body,1)+meter('acid',F.acid,1)}
+function pickMeter(e,kind){
+  const max=METER[kind][2],r=e.currentTarget.getBoundingClientRect();
+  const v=Math.min(max,Math.max(1,Math.floor((e.clientX-r.left)/r.width*max)+1));
+  F[kind]=F[kind]===v?0:v;renderFMeters();
+}
+function renderPair(){
+  $('#fpair').innerHTML=F.pairing.length?F.pairing.map((x,i)=>`<span>${esc(x)}<button type="button" onclick="F.pairing.splice(${i},1);renderPair()" aria-label="삭제">✕</button></span>`).join('')
+    :'<span style="border-style:dashed;color:var(--muted)">자동 완성으로 채워져요</span>';
+}
+function renderStars(){$('#stars').innerHTML=[1,2,3,4,5].map(i=>`<button type="button" class="${i<=F.rating?'on':''}" onclick="F.rating=F.rating===${i}?0:${i};renderStars()" aria-label="${i}점">★</button>`).join('')}
+function renderGrapes(){$('#gchips').innerHTML=F.grapes.map((g,i)=>`<span>${esc(g)}<button type="button" onclick="F.grapes.splice(${i},1);renderGrapes();renderSugg()" aria-label="삭제">✕</button></span>`).join('')}
+function renderSugg(){
+  const q=$('#gin').value.trim();
+  const freq={};S.wines.forEach(w=>(w.grapes||[]).forEach(g=>freq[g]=(freq[g]||0)+1));
+  const mine=Object.keys(freq).sort((a,b)=>freq[b]-freq[a]);
+  const pool=[...new Set([...mine,...GRAPES])].filter(g=>!F.grapes.includes(g));
+  const ql=q.toLowerCase().replace(/\s/g,'');
+  const list=(q?pool.filter(g=>g.toLowerCase().replace(/\s/g,'').includes(ql)):pool).slice(0,q?10:14);
+  S.sugg=list;
+  const exact=q&&[...pool,...F.grapes].includes(q);
+  $('#gsugg').innerHTML=(q&&!exact?`<button type="button" class="add" onclick="addGrape($('#gin').value,true)">+ "${esc(q)}" 추가</button>`:'')+
+    list.map((g,i)=>`<button type="button" onclick="addGrape(S.sugg[${i}])">${esc(g)}</button>`).join('');
+}
+function addGrape(v,keepFocus){
+  v=String(v||'').trim().replace(/,+$/,'');
+  if(v&&!F.grapes.includes(v))F.grapes.push(v);
+  const gin=$('#gin');gin.value='';renderGrapes();renderSugg();if(keepFocus)gin.focus();
+}
+function renderPhoto(){
+  const box=$('#photoBox');
+  box.classList.toggle('has',!!F.photo);
+  box.style.backgroundImage=F.photo?`url('${F.photo}')`:'';
+  $('#photoTxt').textContent=F.photo?'사진 바꾸기':'📷  라벨 사진 추가';
+  $('#rmPhoto').style.display=F.photo?'':'none';
+}
+async function pickPhoto(input){
+  const f=input.files[0];input.value='';if(!f)return;
+  try{F.photo=await compress(f);renderPhoto()}catch(e){toast('사진을 불러오지 못했어요')}
+}
+function compress(file,max=1000,q=.82){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{
+      const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+      const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',q));
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);rej()};img.src=url;
+  });
+}
+async function saveWine(e){
+  e.preventDefault();
+  const gin=$('#gin');if(gin.value.trim())addGrape(gin.value);
+  const fd=new FormData($('#wf')),g=k=>String(fd.get(k)||'').trim();
+  const name=g('name');if(!name){toast('와인 이름을 입력해 주세요');return}
+  const old=F.id&&S.wines.find(x=>x.id===F.id);
+  const w={id:F.id||uid(),name,cellarId:F.cellarId,producer:g('producer'),vintage:g('vintage').replace(/\D/g,''),price:g('price').replace(/\D/g,''),
+    grapes:F.grapes,body:F.body,acid:F.acid,abv:(g('abv').replace(',','.').match(/\d+(\.\d)?/)||[''])[0],pairing:F.pairing,country:g('country'),region:g('region'),rating:F.rating,date:g('date'),place:g('place'),notes:g('notes'),
+    photo:F.photo,createdAt:old?.createdAt||Date.now(),updatedAt:Date.now()};
+  w.thumb=F.photo?(old&&old.photo===F.photo&&old.thumb?old.thumb:await makeThumb(F.photo)):null;
+  try{await DB.put('wines',w)}catch(err){toast('저장하지 못했어요. 저장 공간을 확인해 주세요');return}
+  S.wines=S.wines.filter(x=>x.id!==w.id).concat(w);
+  render();openDetail(w.id);toast(old?'수정했어요':`${cellarOf(w.cellarId)?.name||''} 셀러에 넣었어요 🍷`);
+}
+
+// 앱 안의 확인 창. 확인하면 true
+function ask(title,msg,ok='삭제'){
+  return new Promise(res=>{
+    const el=$('#ask');$('#askT').textContent=title;$('#askM').textContent=msg||'';$('#askM').style.display=msg?'':'none';$('#askOk').textContent=ok;
+    const done=v=>{el.classList.remove('open');el.onclick=null;res(v)};
+    $('#askOk').onclick=()=>done(true);$('#askNo').onclick=()=>done(false);
+    el.onclick=e=>{if(e.target===el)done(false)};
+    el.classList.add('open');
+  });
+}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1800)}
+
+/* ---------- 불러오기 & 예전 기록 옮기기 ---------- */
+async function loadAll(){
+  S.cellars=(await DB.all('cellars')).sort((a,b)=>a.createdAt-b.createdAt);
+  S.wines=await DB.all('wines');
+  // 셀러가 없는 와인(이전 버전 기록)은 종류에 맞는 셀러로 옮김
+  const orphans=S.wines.filter(w=>!cellarOf(w.cellarId));
+  if(!orphans.length)return;
+  const made=[];
+  for(const w of orphans){
+    const p=PRESETS.find(p=>p.key===w.type)||PRESETS[0];
+    let c=S.cellars.find(c=>c.preset===p.key);
+    if(!c){c={id:uid(),name:p.name,color:p.color,preset:p.key,order:'country-grape',createdAt:Date.now()+S.cellars.length};S.cellars.push(c);made.push(c)}
+    w.cellarId=c.id;
+  }
+  if(made.length)await DB.putMany('cellars',made);
+  await DB.putMany('wines',orphans);
+}
+(async()=>{
+  bottleDefs();
+  try{await DB.open();await loadAll()}
+  catch(e){$('#view').innerHTML='<div class="empty"><p>이 브라우저에서는 저장소를 열 수 없어요.<br>개인정보 보호 브라우징을 끄고 다시 열어 주세요.</p></div>';return}
+  history.replaceState({nav:{...ROOT},depth:0},'');
+  render();
+  // 사진은 있는데 병 라벨용 썸네일이 없는 예전 기록은 한 번만 만들어 둠
+  const need=S.wines.filter(w=>w.photo&&!w.thumb);
+  if(need.length){for(const w of need)w.thumb=await makeThumb(w.photo);await DB.putMany('wines',need);render()}
+  if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
