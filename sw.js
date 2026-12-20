@@ -1,6 +1,6 @@
 // 온라인이면 최신 파일을 받고, 오프라인이면 저장해 둔 파일로 앱을 엽니다.
 // 와인 자동완성 데이터(data/)는 크기가 커서 한 번 받으면 저장본을 씁니다. 바꿀 땐 파일 이름의 버전을 올리세요.
-const CACHE = 'wine-cellar-v9';
+const CACHE = 'wine-cellar-v10';
 const DATA = 'wine-data-v2';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 
